@@ -1,0 +1,21 @@
+extra_id	nombre	precio	orden	activo
+extra-tocineta	Tocineta	6000	1	TRUE
+extra-salchicha	Salchicha	6000	2	TRUE
+extra-chorizo	Chorizo	6000	3	TRUE
+extra-chicharron	Chicharrón	12000	4	TRUE
+extra-costillas-cerdo-bbq	Costillas de cerdo BBQ	12000	5	TRUE
+extra-pollo-desmechado	Pollo desmechado	7000	6	TRUE
+extra-filete-pechuga	Filete de pechuga	8000	7	TRUE
+extra-carne-desmechada	Carne desmechada	9000	8	TRUE
+extra-carne-hamburguesa	Carne de hamburguesa	10000	9	TRUE
+extra-pulled-pork	Pulled pork	9000	10	TRUE
+extra-picado-carne-pechuga	Picado de carne y pechuga en cubos	12000	11	TRUE
+extra-guacamole	Guacamole	7000	12	TRUE
+extra-papa-francesa-criolla	Papa francesa o criolla	9000	13	TRUE
+extra-queso-doblecrema	Queso doblecrema fundido	7000	14	TRUE
+extra-maiz	Maíz	4000	15	TRUE
+extra-pollo-krispy	Pollo krispy	12000	16	TRUE
+extra-vegetales	Vegetales (tomate, cebolla y lechuga)	4000	17	TRUE
+extra-pico-gallo	Pico de gallo	4000	18	TRUE
+extra-maduritos	Maduritos	5000	19	TRUE
+extra-aros-cebolla	Aros de cebolla apanados	7000	20	TRUE

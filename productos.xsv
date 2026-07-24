@@ -1,0 +1,33 @@
+producto_id	categoria_id	nombre	precio	descripcion	imagen	opciones	orden	activo
+prod-burger-clasica	burgers	Burger Clásica	22000	Pan parmesado y orégano, 170g de carne de res, queso doble crema y cheddar, tocineta ahumada, cebolla fresca o grillé, tomate y cogollo europeo.	burger-clasica.png	[{"id":"sin-papa","label":"Sin papa","price":22000},{"id":"con-papa","label":"Con papa","price":25000}]	1	TRUE
+prod-burger-mixta	burgers	Burger Mixta	29000	Pan parmesado y orégano, 170g de carne de res, pollo desmechado en salsa tártara, queso doble crema y cheddar, tocineta ahumada, cebolla fresca o grillé, tomate y cogollo europeo.	burger-mixta.png	[{"id":"sin-papa","label":"Sin papa","price":29000},{"id":"con-papa","label":"Con papa","price":32000}]	2	TRUE
+prod-perro-clasico	perros	Perro Clásico	21000	Pan brioche, salchicha americana, cebolla, papita ripio, salsas y queso rallado.	perro-clasico.png	[{"id":"sin-papa","label":"Sin papa","price":21000},{"id":"con-papa","label":"Con papa","price":24000}]	3	TRUE
+prod-perro-mixto	perros	Perro Mixto	28000	Pan brioche, salchicha americana, cebolla, papita ripio, pollo desmechado en salsa tártara y queso doble crema fundido.	perro-mixto.png	[{"id":"sin-papa","label":"Sin papa","price":28000},{"id":"con-papa","label":"Con papa","price":31000}]	4	TRUE
+prod-salchichoripapacho	salchipapas	Salchichoripapacho	24000	Salchicha, chorizo, queso fundido y tártara. Incluye papa francesa o criolla.	salchichoripapacho.png	[{"id":"papa-francesa","label":"Papa francesa","price":24000},{"id":"papa-criolla","label":"Papa criolla","price":24000}]	5	TRUE
+prod-salchipollo	salchipapas	Salchipollo	28000	Salchicha, pollo desmechado en salsa tártara, tocineta, queso fundido y cebolla grillé. Incluye papa francesa o criolla.	salchipollo.png	[{"id":"papa-francesa","label":"Papa francesa","price":28000},{"id":"papa-criolla","label":"Papa criolla","price":28000}]	6	TRUE
+prod-salchimixta	salchipapas	Salchimixta	32000	Salchicha, pollo desmechado, carne desmechada en hogao, maduritos y queso fundido. Incluye papa francesa o criolla.	salchimixta.png	[{"id":"papa-francesa","label":"Papa francesa","price":32000},{"id":"papa-criolla","label":"Papa criolla","price":32000}]	7	TRUE
+prod-morrongo	salchipapas	Morrongo	30000	Salchicha, chorizo, carne y pollo en salsa BBQ, cebolla grillé y queso fundido. Incluye papa francesa o criolla.	morrongo.png	[{"id":"papa-francesa","label":"Papa francesa","price":30000},{"id":"papa-criolla","label":"Papa criolla","price":30000}]	8	TRUE
+prod-salchikrispy	salchipapas	Salchikrispy	32000	Salchicha, chorizo, tocineta, pollo krispy en cubos y queso cheddar. Incluye papa francesa o criolla.	salchicrispy.png	[{"id":"papa-francesa","label":"Papa francesa","price":32000},{"id":"papa-criolla","label":"Papa criolla","price":32000}]	9	TRUE
+prod-salchipork	salchipapas	Salchipork	27000	Salchicha, chorizo, chicharrón y guacamole. Incluye papa francesa o criolla.	salchipork.png	[{"id":"papa-francesa","label":"Papa francesa","price":27000},{"id":"papa-criolla","label":"Papa criolla","price":27000}]	10	TRUE
+prod-salchicostilluda	salchipapas	Salchicostilluda	35000	Salchicha, costilla de cerdo sin hueso, tocineta, guacamole y cebolla grillé. Incluye papa francesa o criolla.	salchicostilluda.png	[{"id":"papa-francesa","label":"Papa francesa","price":35000},{"id":"papa-criolla","label":"Papa criolla","price":35000}]	11	TRUE
+prod-picada	picadas	Picada	55000	Papa francesa, salsa de la casa, cebolla grillé, carne y pollo en cubos, salchicha y chorizo, chicharrón, queso gratinado y verduras.		[{"id":"picada-x1","label":"X1","price":55000},{"id":"picada-x2","label":"X2","price":95000}]	12	TRUE
+prod-gaseosa-pet-400	bebidas	Gaseosa PET 400	5000	Bebida fría personal.			13	TRUE
+prod-gaseosa-15	bebidas	Gaseosa 1.5	9000	Bebida grande para compartir.			14	TRUE
+prod-agua	bebidas	Agua con gas y sin gas	4000	Agua embotellada.			15	TRUE
+prod-soda	bebidas	Soda	4000	Soda fría.			16	TRUE
+prod-soda-frutal	bebidas	Soda frutal	12000	Amarillos, rojos y maracuyá.			17	TRUE
+prod-limonada-natural	bebidas	Limonada natural	8000	Limonada fresca.			18	TRUE
+prod-limonada-coco	bebidas	Limonada de coco	15000	Limonada cremosa de coco.			19	TRUE
+prod-naranjada	bebidas	Naranjada	8000	Bebida natural de naranja.			20	TRUE
+prod-mandarinada	bebidas	Mandarinada	8000	Bebida natural de mandarina.			21	TRUE
+prod-jugo-maracuya	bebidas	Jugo de maracuyá	8000	Jugo natural de maracuyá.			22	TRUE
+prod-jugo-mango	bebidas	Jugo de mango	8000	Jugo natural de mango.			23	TRUE
+prod-maracumango	bebidas	Maracumango	8000	Mezcla de maracuyá y mango.			24	TRUE
+prod-cerezada	bebidas	Cerezada	12000	Bebida frutal de cereza.			25	TRUE
+prod-aguila	bebidas	Águila	5000	Cerveza fría.			26	TRUE
+prod-aguila-light	bebidas	Águila Light	5000	Cerveza fría.			27	TRUE
+prod-poker	bebidas	Poker	5000	Cerveza fría.			28	TRUE
+prod-club-colombia	bebidas	Club Colombia	5000	Cerveza fría.			29	TRUE
+prod-coronita	bebidas	Coronita	6000	Cerveza fría.			30	TRUE
+prod-michelada-tradicional	bebidas	Michelada tradicional	3000	Adición para cerveza.			31	TRUE
+prod-michelada-mango	bebidas	Michelada de mango	5000	Adición para cerveza.			32	TRUE

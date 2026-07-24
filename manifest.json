@@ -1,0 +1,12 @@
+{
+  "name": "Papacho Salchipaperia",
+  "short_name": "Papacho",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#e30613",
+  "icons": [
+    { "src": "./images/logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./images/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

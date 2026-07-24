@@ -1,0 +1,11 @@
+.agents/
+screenshots/
+test-results/
+node_modules/
+
+.env
+.env.*
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
