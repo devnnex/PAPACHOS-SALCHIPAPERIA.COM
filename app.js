@@ -192,10 +192,12 @@ const state = {
 
 const CATEGORY_AUTOSLIDE_MS = 4200;
 const CATEGORY_INTERACTION_PAUSE_MS = 7000;
+const IMAGE_CACHE_NAME = "papacho-images-v4";
 let categorySliderTimer = 0;
 let categorySliderPausedUntil = 0;
 let menuImagePreloadHandle = 0;
 const preloadedImageUrls = new Set();
+const cachedImageUrls = new Set();
 
 const el = {
   categories: document.getElementById("categories"),
@@ -685,6 +687,7 @@ function scheduleMenuImagePreload() {
   const run = () => {
     menuImagePreloadHandle = 0;
     preloadImages(urls, "low");
+    cacheImagesLocally(urls);
   };
 
   menuImagePreloadHandle = "requestIdleCallback" in window
@@ -713,6 +716,23 @@ function collectMenuImageUrls() {
 
 function preloadImages(urls, priority = "low") {
   urls.forEach(url => preloadImage(url, priority));
+}
+
+async function cacheImagesLocally(urls) {
+  if (!("caches" in window)) return;
+  try {
+    const cache = await caches.open(IMAGE_CACHE_NAME);
+    await Promise.all(urls.map(async url => {
+      if (!url || cachedImageUrls.has(url)) return;
+      cachedImageUrls.add(url);
+      const existing = await cache.match(url);
+      if (existing) return;
+      const response = await fetch(url, { cache: "force-cache" });
+      if (response.ok) await cache.put(url, response.clone());
+    }));
+  } catch (error) {
+    console.warn("No se pudo guardar imagenes en cache local", error);
+  }
 }
 
 function preloadImage(url, priority = "low") {

@@ -1,4 +1,5 @@
-const CACHE_VERSION = "papacho-static-v3";
+const CACHE_VERSION = "papacho-static-v4";
+const IMAGE_CACHE = "papacho-images-v4";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -34,8 +35,10 @@ const APP_ASSETS = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then(cache => cache.addAll(APP_ASSETS))
+    Promise.all([
+      caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_ASSETS.filter(asset => !isImageUrl(asset)))),
+      caches.open(IMAGE_CACHE).then(cache => cache.addAll(APP_ASSETS.filter(isImageUrl)))
+    ])
       .then(() => self.skipWaiting())
   );
 });
@@ -44,7 +47,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys
-        .filter(key => key !== CACHE_VERSION)
+        .filter(key => ![CACHE_VERSION, IMAGE_CACHE].includes(key))
         .map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
@@ -85,7 +88,7 @@ async function cacheFirst(request) {
   if (cached) return cached;
 
   const response = await fetch(request);
-  const cache = await caches.open(CACHE_VERSION);
+  const cache = await caches.open(IMAGE_CACHE);
   cache.put(request, response.clone());
   return response;
 }
@@ -108,4 +111,8 @@ async function staleWhileRevalidate(request) {
     return response;
   }).catch(() => cached);
   return cached || refresh;
+}
+
+function isImageUrl(value) {
+  return /\.(png|jpe?g|webp|gif|svg)$/i.test(String(value || ""));
 }
