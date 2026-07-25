@@ -3,6 +3,23 @@ const ADMIN_CACHE_KEY = "chanchos_admin_cache_v2";
 const ADMIN_PENDING_KEY = "chanchos_admin_pending_v1";
 const API_TIMEOUT_MS = 18000;
 const API_REALTIME_POLL_MS = 1000;
+const OPTIMIZED_ADMIN_IMAGE_FILES = new Set([
+  "bebidas.webp",
+  "bg.webp",
+  "burger-clasica.webp",
+  "burger-mixta.webp",
+  "logo.webp",
+  "morrongo.webp",
+  "perro-clasico.webp",
+  "perro-mixto.webp",
+  "picadas.webp",
+  "salchichoripapacho.webp",
+  "salchicostilluda.webp",
+  "salchicrispy.webp",
+  "salchimixta.webp",
+  "salchipollo.webp",
+  "salchipork.webp"
+]);
 const BUSINESS_RECEIPT_INFO = [
   "Las mejores salchipapas de Barrancabermeja!",
   "Calle 56 # 18a-02, Barrio Pueblo, Barrancabermeja / Santander",
@@ -1275,7 +1292,7 @@ function renderProducts() {
       </div>
       ${products.map(product => `
         <article class="crud-row product-table-row ${product.activo ? "" : "inactive"}">
-          <img class="admin-product-thumb" src="${escapeAttr(productVisualImage(product))}" alt="" onerror="this.onerror=null;this.src='./images/logo.png';">
+          <img class="admin-product-thumb" src="${escapeAttr(productVisualImage(product))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/optimized/logo.webp';">
           <div><h3>${escapeHtml(product.nombre)}</h3><p>${escapeHtml(product.descripcion || "Producto de la carta")} | orden ${Number(product.orden || 0)}</p></div>
           <span>${escapeHtml(labelFromId(product.categoria_id))}</span>
           <strong>${formatMoney(product.precio)}</strong>
@@ -1470,7 +1487,7 @@ function renderDispatchProducts() {
 function dispatchProductTemplate(product, type) {
   return `
     <article class="dispatch-card">
-      <img src="${escapeAttr(productVisualImage(product))}" alt="" onerror="this.onerror=null;this.src='./images/logo.png';">
+      <img src="${escapeAttr(productVisualImage(product))}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./images/optimized/logo.webp';">
       <div>
         <h3>${escapeHtml(product.nombre)}</h3>
         <p>${escapeHtml(product.descripcion || "Producto listo para mesa")}</p>
@@ -3100,10 +3117,22 @@ function suggestedProductImage() {
 function productVisualImage(product) {
   const image = String(product?.imagen || "").trim();
   if (/^https?:\/\//i.test(image) || image.startsWith("data:")) return image;
-  if (/^[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(image)) return `./images/${image}`;
-  if (/^\.\/images\/[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(image)) return image;
-  if (/^images\/[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(image)) return `./${image}`;
-  return "./images/logo.png";
+  const local = adminLocalImagePath(image);
+  return local || "./images/optimized/logo.webp";
+}
+
+function adminLocalImagePath(value) {
+  let image = String(value || "").trim().replace(/^\.\/+/, "");
+  if (!image) return "";
+  if (image.startsWith("images/optimized/")) return `./${image}`;
+  if (image.startsWith("optimized/")) return `./images/${image}`;
+  if (image.startsWith("images/")) image = image.slice("images/".length);
+  if (!/^[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(image)) return "";
+
+  const webpName = image.replace(/\.(png|jpe?g)$/i, ".webp");
+  return OPTIMIZED_ADMIN_IMAGE_FILES.has(webpName)
+    ? `./images/optimized/${webpName}`
+    : `./images/${image}`;
 }
 
 function formatDate(value) {

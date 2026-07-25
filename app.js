@@ -65,12 +65,18 @@ const IMAGE_CATEGORY_GROUPS = {
 const CATEGORY_DETECTION_ORDER = ["burgers", "perros", "salchipapas", "picadas", "bebidas"];
 
 const CATEGORY_COVER_IMAGES = {
-  burgers: "./images/burger-clasica.png",
-  perros: "./images/perro-clasico.png",
-  salchipapas: "./images/salchicrispy.png",
-  picadas: "./images/picadas.png",
-  bebidas: "./images/bebidas.png"
+  burgers: "burger-clasica.png",
+  perros: "perro-clasico.png",
+  salchipapas: "salchicrispy.png",
+  picadas: "picadas.png",
+  bebidas: "bebidas.png"
 };
+
+const OPTIMIZED_IMAGE_FILES = new Set([
+  "bg.webp",
+  "logo.webp",
+  ...STATIC_PRODUCT_IMAGES.map(file => file.replace(/\.(png|jpe?g)$/i, ".webp"))
+]);
 
 const CATEGORY_ORDER = [
   "burgers",
@@ -188,6 +194,8 @@ const CATEGORY_AUTOSLIDE_MS = 4200;
 const CATEGORY_INTERACTION_PAUSE_MS = 7000;
 let categorySliderTimer = 0;
 let categorySliderPausedUntil = 0;
+let menuImagePreloadHandle = 0;
+const preloadedImageUrls = new Set();
 
 const el = {
   categories: document.getElementById("categories"),
@@ -274,6 +282,8 @@ const el = {
 document.addEventListener("DOMContentLoaded", init);
 
 async function init() {
+  registerServiceWorker();
+  warmCriticalImages();
   resetCatalogSearch(false);
   bindEvents();
   bindAdminMoneyInputs();
@@ -283,6 +293,15 @@ async function init() {
   await loadMenu({ background: true });
   window.setTimeout(() => resetCatalogSearch(true), 0);
   restartCategoryAutoSlider();
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.warn("No se pudo registrar el cache offline", error);
+    });
+  });
 }
 
 function bindEvents() {
@@ -625,6 +644,7 @@ function applyMenu(menu, options = {}) {
     ? state.activeCategory
     : state.categories[0]?.id || "";
   renderAll();
+  scheduleMenuImagePreload();
 }
 
 function menuFingerprint(menu) {
@@ -645,6 +665,74 @@ function renderAll() {
   renderAdmin();
 }
 
+function warmCriticalImages() {
+  preloadImages([
+    resolveImagePath("bg.png"),
+    resolveImagePath("logo.png")
+  ], "high");
+}
+
+function scheduleMenuImagePreload() {
+  const urls = collectMenuImageUrls();
+  if (!urls.length) return;
+
+  if (menuImagePreloadHandle && "cancelIdleCallback" in window) {
+    window.cancelIdleCallback(menuImagePreloadHandle);
+  } else if (menuImagePreloadHandle) {
+    window.clearTimeout(menuImagePreloadHandle);
+  }
+
+  const run = () => {
+    menuImagePreloadHandle = 0;
+    preloadImages(urls, "low");
+  };
+
+  menuImagePreloadHandle = "requestIdleCallback" in window
+    ? window.requestIdleCallback(run, { timeout: 1600 })
+    : window.setTimeout(run, 350);
+}
+
+function collectMenuImageUrls() {
+  const urls = new Set([
+    resolveImagePath("bg.png"),
+    resolveImagePath("logo.png"),
+    ...Object.values(CATEGORY_COVER_IMAGES).map(resolveImagePath)
+  ]);
+
+  state.products.forEach(product => {
+    const productImage = resolveProductImage(product);
+    if (productImage) urls.add(productImage);
+    getProductOptions(product).forEach(option => {
+      const optionImage = resolveImagePath(option.image);
+      if (optionImage) urls.add(optionImage);
+    });
+  });
+
+  return [...urls].filter(Boolean);
+}
+
+function preloadImages(urls, priority = "low") {
+  urls.forEach(url => preloadImage(url, priority));
+}
+
+function preloadImage(url, priority = "low") {
+  if (!url || preloadedImageUrls.has(url)) return Promise.resolve();
+  preloadedImageUrls.add(url);
+
+  const image = new Image();
+  image.decoding = "async";
+  image.loading = "eager";
+  if ("fetchPriority" in image) image.fetchPriority = priority;
+
+  const decoded = new Promise(resolve => {
+    image.onload = resolve;
+    image.onerror = resolve;
+  });
+  image.src = url;
+
+  return image.decode ? image.decode().catch(() => decoded) : decoded;
+}
+
 function renderCategories() {
   const available = getAvailableProducts();
   const counts = available.reduce((acc, product) => {
@@ -652,14 +740,16 @@ function renderCategories() {
     return acc;
   }, {});
 
-  el.categories.innerHTML = state.categories.map(category => {
+  el.categories.innerHTML = state.categories.map((category, index) => {
     const count = counts[category.id] || 0;
     const active = category.id === state.activeCategory ? "active" : "";
     const cover = categoryCoverImage(category.id);
+    const loading = index < 3 ? "eager" : "lazy";
+    const fetchPriority = index < 2 ? "high" : "low";
     return `
       <button class="category-btn ${active}" type="button" data-category="${escapeAttr(category.id)}">
         <span class="category-cover ${cover ? "" : "is-empty"}" aria-hidden="true">
-          ${cover ? `<img src="${escapeAttr(cover)}" alt="" loading="lazy">` : `<span>${categoryIconTemplate(category.id)}</span>`}
+          ${cover ? `<img src="${escapeAttr(cover)}" alt="" loading="${loading}" decoding="async" fetchpriority="${fetchPriority}">` : `<span>${categoryIconTemplate(category.id)}</span>`}
         </span>
         ${active ? `<span class="category-badge">Actual</span>` : ""}
         <span class="category-footer">
@@ -782,7 +872,7 @@ function scrollCategoryWindow(index = 0) {
 }
 
 function categoryCoverImage(id) {
-  return CATEGORY_COVER_IMAGES[id] || "";
+  return resolveImagePath(CATEGORY_COVER_IMAGES[id] || "");
 }
 
 function renderProducts() {
@@ -797,13 +887,15 @@ function renderProducts() {
     return;
   }
 
-  el.catalog.innerHTML = products.map(product => {
+  el.catalog.innerHTML = products.map((product, index) => {
     const image = resolveProductImage(product);
     const fallbackImage = productImageFallback(product);
+    const loading = index < 4 ? "eager" : "lazy";
+    const fetchPriority = index < 2 ? "high" : "low";
     return `
       <article class="product-card">
         <div>
-          ${image ? `<div class="product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="lazy" onerror="this.onerror=null;this.src='${escapeAttr(fallbackImage)}';"></div>` : productVisualTemplate(product)}
+          ${image ? `<div class="product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="${loading}" decoding="async" fetchpriority="${fetchPriority}" onerror="this.onerror=null;this.src='${escapeAttr(fallbackImage)}';"></div>` : productVisualTemplate(product)}
           <div class="product-meta">
             <span>${escapeHtml(labelFromId(product.categoria_id))}</span>
             <span class="product-rating">4.9</span>
@@ -844,7 +936,7 @@ function openProductModal(productId, cartIndex = null) {
   let productQty = clampQuantity(cartItem?.qty || 1);
 
   el.modalContent.innerHTML = `
-    ${image ? `<div class="modal-product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" onerror="this.onerror=null;this.src='${escapeAttr(fallbackImage)}';"></div>` : productVisualTemplate(product, "modal-product-visual")}
+    ${image ? `<div class="modal-product-visual"><img src="${escapeAttr(image)}" alt="${escapeAttr(product.nombre)}" loading="eager" decoding="async" fetchpriority="high" onerror="this.onerror=null;this.src='${escapeAttr(fallbackImage)}';"></div>` : productVisualTemplate(product, "modal-product-visual")}
     <div class="modal-title">
       <span class="eyebrow">${escapeHtml(labelFromId(product.categoria_id))}</span>
       <h2>${escapeHtml(product.nombre)}</h2>
@@ -1968,19 +2060,35 @@ function resolveProductImage(product) {
 }
 
 function productImageFallback(product) {
-  return "./images/logo.png";
+  return resolveImagePath("logo.png");
 }
 
 function resolveImagePath(value) {
   const image = String(value || "").trim();
   if (!image) return "";
   if (/^https?:\/\//i.test(image) || image.startsWith("data:")) return image;
-  if (image.startsWith("./") || image.startsWith("images/")) return image;
-  return `./images/${image}`;
+  return localImagePath(image);
 }
 
 function isLocalMenuImage(value) {
-  return /^((\.\/)?images\/)?[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(String(value || "").trim());
+  return /^((\.\/)?images\/(optimized\/)?)?[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(String(value || "").trim());
+}
+
+function localImagePath(value) {
+  let image = String(value || "").trim().replace(/^\.\/+/, "");
+  if (!image) return "";
+  if (image.startsWith("images/optimized/")) return `./${image}`;
+  if (image.startsWith("optimized/")) return `./images/${image}`;
+  if (image.startsWith("images/")) image = image.slice("images/".length);
+  if (!/^[\w.-]+\.(png|jpe?g|webp|gif)$/i.test(image)) return "";
+
+  const optimized = optimizedImagePath(image);
+  return optimized || `./images/${image}`;
+}
+
+function optimizedImagePath(fileName) {
+  const webpName = String(fileName || "").replace(/\.(png|jpe?g)$/i, ".webp");
+  return OPTIMIZED_IMAGE_FILES.has(webpName) ? `./images/optimized/${webpName}` : "";
 }
 
 function getKnownProductImage(product) {

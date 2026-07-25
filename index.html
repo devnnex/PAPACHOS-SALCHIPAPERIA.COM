@@ -9,6 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="Papacho Salchipaperia">
   <meta name="description" content="Papacho Salchipaperia: las mejores salchipapas de Barrancabermeja. Consulta el menú y realiza tu pedido.">
   <title>Papacho Salchipaperia | Las mejores salchipapas de Barrancabermeja</title>
+  <link rel="preload" as="image" href="./images/optimized/bg.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="./images/optimized/logo.webp" fetchpriority="high">
   <link rel="icon" type="image/png" href="./images/logo.png">
   <link rel="apple-touch-icon" href="./images/logo.png">
   <link rel="manifest" href="./manifest.json">
@@ -22,7 +24,7 @@
       </button>
 
       <a class="brand" href="#inicio" aria-label="Papacho Salchipaperia">
-        <img class="brand-logo" src="./images/logo.png" alt="Papacho Salchipaperia">
+        <img class="brand-logo" src="./images/optimized/logo.webp" alt="Papacho Salchipaperia" decoding="async" fetchpriority="high">
         <span>
           <strong>Home</strong>
           <small>Papacho Salchipaperia</small>
@@ -39,9 +41,9 @@
 
     <main class="main" id="inicio">
       <section class="hero" id="hero-section" aria-label="Papacho Salchipaperia">
-        <img id="hero-image" src="./images/bg.png" alt="Papacho Salchipaperia" loading="eager" decoding="async">
+        <img id="hero-image" src="./images/optimized/bg.webp" alt="Papacho Salchipaperia" loading="eager" decoding="async" fetchpriority="high">
         <div class="hero-overlay">
-          <img class="hero-mark" src="./images/logo.png" alt="" aria-hidden="true">
+          <img class="hero-mark" src="./images/optimized/logo.webp" alt="" aria-hidden="true" decoding="async">
           <strong>Sabor que encanta</strong>
           <p>Las mejores salchipapas de Barrancabermeja.</p>
           <button class="hero-cta" type="button" onclick="document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">
@@ -88,7 +90,7 @@
     <div class="side-panel">
       <button class="round-btn side-close" id="close-menu" type="button" aria-label="Cerrar menú">x</button>
       <div class="side-brand">
-        <img class="side-logo" src="./images/logo.png" alt="Papacho Salchipaperia">
+        <img class="side-logo" src="./images/optimized/logo.webp" alt="Papacho Salchipaperia" loading="lazy" decoding="async">
         <h2>Papacho Salchipaperia</h2>
         <p>Las mejores salchipapas de Barrancabermeja!<br>📍 Calle 56 # 18a-02, Barrio Pueblo</p>
       </div>
@@ -274,7 +276,7 @@
   </button>
 
   <section class="quote-strip" aria-label="Información de Papacho Salchipaperia">
-    <img src="./images/logo.png" alt="Papacho Salchipaperia">
+    <img src="./images/optimized/logo.webp" alt="Papacho Salchipaperia" loading="lazy" decoding="async">
     <div>
       <strong>Papacho Salchipaperia</strong>
       <span>Las mejores salchipapas de Barrancabermeja!</span>
